@@ -106,7 +106,7 @@ const races = [
     name: "Twin Isles",
     entryCost: 200,
     prize: 520,
-    laps: 2,
+    laps: 4,
     start: { x: 2500, y: 1900 },
     corridor: 260,
     checkpoints: [
@@ -223,10 +223,65 @@ function generateIslandPoints(island) {
   return points;
 }
 
-const islands = islandSeeds.map((island) => ({
-  ...island,
-  points: generateIslandPoints(island),
-}));
+const islandSettings = {
+  count: 9,
+  minR: 170,
+  maxR: 320,
+  margin: 220,
+  minGap: 160,
+  maxAttempts: 220,
+};
+
+function randomBetween(min, max) {
+  return min + Math.random() * (max - min);
+}
+
+function generateIslands() {
+  const created = [];
+  let attempts = 0;
+  while (created.length < islandSettings.count && attempts < islandSettings.maxAttempts) {
+    attempts += 1;
+    const r = randomBetween(islandSettings.minR, islandSettings.maxR);
+    const x = randomBetween(islandSettings.margin + r, world.width - islandSettings.margin - r);
+    const y = randomBetween(islandSettings.margin + r, world.height - islandSettings.margin - r);
+
+    let blocked = false;
+    for (const harbor of harbors) {
+      if (Math.hypot(x - harbor.x, y - harbor.y) < harbor.r + r + 140) {
+        blocked = true;
+        break;
+      }
+    }
+    if (!blocked) {
+      for (const race of races) {
+        if (Math.hypot(x - race.start.x, y - race.start.y) < 240 + r) {
+          blocked = true;
+          break;
+        }
+      }
+    }
+    if (!blocked) {
+      for (const island of created) {
+        if (Math.hypot(x - island.x, y - island.y) < island.r + r + islandSettings.minGap) {
+          blocked = true;
+          break;
+        }
+      }
+    }
+    if (blocked) continue;
+
+    created.push({ x, y, r });
+  }
+
+  const source = created.length ? created : islandSeeds;
+  return source.map((island) => ({
+    ...island,
+    hidden: false,
+    points: generateIslandPoints(island),
+  }));
+}
+
+let islands = generateIslands();
 
 function clamp(value, min, max) {
   return Math.max(min, Math.min(max, value));
@@ -267,6 +322,21 @@ function closestPointOnRoute(px, py, route) {
     }
   }
   return { point: closest, distance: minDist };
+}
+
+function setRaceIslandVisibility(isRacing) {
+  if (!isRacing || !activeRace) {
+    for (const island of islands) {
+      island.hidden = false;
+    }
+    return;
+  }
+
+  const corridor = activeRace.corridor * 0.55;
+  for (const island of islands) {
+    const routeHit = closestPointOnRoute(island.x, island.y, activeRace.route);
+    island.hidden = routeHit.distance < corridor + island.r * 0.35;
+  }
 }
 
 function drawRoundedRect(x, y, width, height, radius) {
@@ -448,6 +518,7 @@ function updateHarbors() {
 function resolveIslandCollisions(targetBoat) {
   const circles = getBoatHitCircles(targetBoat);
   for (const island of islands) {
+    if (island.hidden) continue;
     for (const circle of circles) {
       const inside = pointInPolygon(circle.x, circle.y, island.points);
       const closest = closestPointOnPolygon(circle.x, circle.y, island.points);
@@ -523,6 +594,8 @@ function startRace(race) {
   aiBoat.velocity = 0;
   aiBoat.active = true;
   aiBoat.finished = false;
+
+  setRaceIslandVisibility(true);
 }
 
 function advanceProgress(entity, progress) {
@@ -585,6 +658,7 @@ function updateNPCs(dt) {
     let avoidX = 0;
     let avoidY = 0;
     for (const island of islands) {
+      if (island.hidden) continue;
       const nearest = closestPointOnPolygon(npc.x, npc.y, island.points);
       const dist = nearest.distance;
       if (dist < 140) {
@@ -630,6 +704,7 @@ function updateRace(dt) {
       raceState = "free";
       activeRace = null;
       aiBoat.active = false;
+      setRaceIslandVisibility(false);
     }
     return;
   }
@@ -690,6 +765,7 @@ function drawWaves(time) {
 
 function drawIslands() {
   for (const island of islands) {
+    if (island.hidden) continue;
     const gradient = ctx.createRadialGradient(island.x, island.y, 20, island.x, island.y, island.r);
     gradient.addColorStop(0, "#7ccf7e");
     gradient.addColorStop(0.6, "#2d7c4a");
@@ -1040,6 +1116,7 @@ function drawMinimap() {
 
   ctx.fillStyle = "rgba(120, 200, 130, 0.7)";
   for (const island of islands) {
+    if (island.hidden) continue;
     ctx.beginPath();
     ctx.arc(toMapX(island.x), toMapY(island.y), 4, 0, Math.PI * 2);
     ctx.fill();
