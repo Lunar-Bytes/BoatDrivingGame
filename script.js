@@ -10,8 +10,8 @@ const raceValue = document.getElementById("raceValue");
 const keys = new Set();
 
 const world = {
-  width: 4200,
-  height: 3000,
+  width: 7000,
+  height: 7000,
 };
 
 const boat = {
@@ -128,6 +128,58 @@ const races = [
       { x: 2500, y: 1900 },
     ],
   },
+  {
+    id: 3,
+    name: "Harbor Dash",
+    entryCost: 250,
+    prize: 650,
+    laps: 3,
+    start: { x: 3200, y: 900 },
+    corridor: 220,
+    checkpoints: [
+      { x: 3500, y: 950, r: 85 },
+      { x: 3800, y: 1100, r: 85 },
+      { x: 3600, y: 1400, r: 90 },
+      { x: 3300, y: 1350, r: 85 },
+      { x: 3000, y: 1050, r: 85 },
+    ],
+    route: [
+      { x: 3200, y: 900 },
+      { x: 3500, y: 950 },
+      { x: 3800, y: 1100 },
+      { x: 3600, y: 1400 },
+      { x: 3300, y: 1350 },
+      { x: 3000, y: 1050 },
+      { x: 3150, y: 850 },
+      { x: 3200, y: 900 },
+    ],
+  },
+{
+  id: 4,
+  name: "Island Circuit",
+  entryCost: 300,
+  prize: 780,
+  laps: 4,
+  start: { x: 4000, y: 1800 }, // same starting location
+  corridor: 280,
+  checkpoints: [
+    { x: 4000, y: 1800, r: 100 }, // now the start is the first checkpoint
+    { x: 4100, y: 1500, r: 100 },
+    { x: 4500, y: 1400, r: 100 },
+    { x: 4800, y: 1600, r: 100 },
+    { x: 4600, y: 1900, r: 100 },
+    { x: 4200, y: 2000, r: 100 }, // last checkpoint before looping
+  ],
+  route: [
+    { x: 4000, y: 1800 },
+    { x: 4100, y: 1500 },
+    { x: 4500, y: 1400 },
+    { x: 4800, y: 1600 },
+    { x: 4600, y: 1900 },
+    { x: 4200, y: 2000 },
+    { x: 4000, y: 1800 }, // back to start
+  ],
+}
 ];
 
 const aiBoat = {
@@ -135,7 +187,7 @@ const aiBoat = {
   y: 0,
   velocity: 0,
   heading: 0,
-  maxSpeed: 85,
+  maxSpeed: 105,
   checkpointIndex: 0,
   hitCircles: [
     { x: 18, y: 0, r: 10 },
@@ -473,7 +525,19 @@ function updateBoat(dt) {
   const trimDown = keys.has("e") ? 1 : 0;
   const drift = keys.has(" ");
 
-  boat.throttle = clamp(boat.throttle + (throttleInput - brakeInput) * dt * boat.accel, 0, 1);
+  // Update throttle based on input
+  if (throttleInput) {
+    boat.throttle = clamp(boat.throttle + dt * boat.accel, 0, 1);
+  } else if (!throttleInput) {
+    // Slowly reduce throttle if W is not held
+    boat.throttle = clamp(boat.throttle - dt * boat.accel * 1.2, 0, 1);
+  }
+
+  // Brake reduces velocity immediately
+  if (brakeInput) {
+    boat.velocity *= 0.85;
+  }
+
   boat.trim = clamp(boat.trim + (trimUp - trimDown) * dt * 0.8, -0.35, 0.45);
   boat.drift = drift ? 1 : 0;
 
