@@ -57,6 +57,7 @@ const harbors = [
   { x: 900, y: 950, r: 120, name: "North Harbor" },
   { x: 2800, y: 1200, r: 120, name: "East Harbor" },
   { x: 2000, y: 2500, r: 140, name: "South Harbor" },
+  { x: world.width - 400, y: world.height -400, r: 120, name: "Pirate Harbor" },
 ];
 
 // Configure speed upgrade strength per level (index = level).
@@ -179,9 +180,56 @@ const races = [
     { x: 4200, y: 2000 },
     { x: 4000, y: 1800 }, // back to start
   ],
-}
-];
-
+},
+{
+  id: 6,
+  name: "Delta Run",
+  entryCost: 250,
+  prize: 1000,
+  laps: 1,
+  start: { x: world.width - 700, y: world.height - 700 },
+  corridor: 350,
+  checkpoints: [
+    { x: world.width - 700, y: world.height - 700, r: 75 },
+    { x: world.width - 1200, y: world.height - 1400, r: 75 },
+    { x: world.width - 1800, y: world.height - 1300, r: 75 },
+    { x: world.width - 2500, y: world.height - 1600, r: 75 },
+    { x: world.width - 3100, y: world.height - 1200, r: 75 },
+    { x: world.width - 3600, y: world.height - 1800, r: 75 },
+    { x: world.width - 4200, y: world.height - 1500, r: 75 },
+    { x: world.width - 4800, y: world.height - 2000, r: 75 },
+    { x: world.width - 4500, y: world.height - 2500, r: 75 },
+    { x: world.width - 4000, y: world.height - 2800, r: 75 },
+    { x: world.width - 3500, y: world.height - 3200, r: 75 },
+    { x: world.width - 3000, y: world.height - 3500, r: 75 },
+    { x: world.width - 2500, y: world.height - 3800, r: 75 },
+    { x: world.width - 2000, y: world.height - 4200, r: 75 },
+    { x: world.width - 1500, y: world.height - 4500, r: 75 },
+    { x: world.width - 1000, y: world.height - 4800, r: 75 },
+    { x: world.width - 700, y: world.height - 5000, r: 75 },
+    { x: world.width - 700, y: world.height - 700, r: 75 },
+  ],
+  route: [
+    { x: world.width - 700, y: world.height - 700 },
+    { x: world.width - 1200, y: world.height - 1400 },
+    { x: world.width - 1800, y: world.height - 1300 },
+    { x: world.width - 2500, y: world.height - 1600 },
+    { x: world.width - 3100, y: world.height - 1200 },
+    { x: world.width - 3600, y: world.height - 1800 },
+    { x: world.width - 4200, y: world.height - 1500 },
+    { x: world.width - 4800, y: world.height - 2000 },
+    { x: world.width - 4500, y: world.height - 2500 },
+    { x: world.width - 4000, y: world.height - 2800 },
+    { x: world.width - 3500, y: world.height - 3200 },
+    { x: world.width - 3000, y: world.height - 3500 },
+    { x: world.width - 2500, y: world.height - 3800 },
+    { x: world.width - 2000, y: world.height - 4200 },
+    { x: world.width - 1500, y: world.height - 4500 },
+    { x: world.width - 1000, y: world.height - 4800 },
+    { x: world.width - 700, y: world.height - 5000 },
+    { x: world.width - 700, y: world.height - 700 },
+  ],
+}];
 const aiBoat = {
   x: 0,
   y: 0,
