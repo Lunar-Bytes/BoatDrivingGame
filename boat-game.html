@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Boat Driving Simulator</title>
+    <link rel="stylesheet" href="game-style.css" />
+  </head>
+  <body>
+<button onclick="window.location.href='home.html'">Back to main menu</button>
+    <div class="app">
+      <header class="hud">
+        <div class="hud__title">
+          <h1>Boat Driving Simulator</h1>
+          <p>Throttle, trim, and drift through the bay.</p>
+        </div>
+        <div class="hud__stats">
+          <div class="stat">
+            <span class="stat__label">Speed</span>
+            <span class="stat__value" id="speedValue">0</span>
+          </div>
+          <div class="stat">
+            <span class="stat__label">Heading</span>
+            <span class="stat__value" id="headingValue">0</span>
+          </div>
+          <div class="stat">
+            <span class="stat__label">Throttle</span>
+            <span class="stat__value" id="throttleValue">0%</span>
+          </div>
+          <div class="stat">
+            <span class="stat__label">Credits</span>
+            <span class="stat__value" id="creditsValue">0</span>
+          </div>
+          <div class="stat">
+            <span class="stat__label">Race</span>
+            <span class="stat__value" id="raceValue">Free Roam</span>
+          </div>
+        </div>
+      </header>
+
+      <main class="stage">
+        <canvas id="simCanvas" width="1200" height="700" aria-label="Boat simulator canvas"></canvas>
+        <div class="overlay">
+          <div class="panel">
+            <h2>Controls</h2>
+            <ul>
+              <li><strong>W / Up</strong> throttle up</li>
+              <li><strong>S / Down</strong> throttle down</li>
+              <li><strong>A / Left</strong> steer left</li>
+              <li><strong>D / Right</strong> steer right</li>
+              <li><strong>Q / E</strong> trim (bow lift / lower)</li>
+              <li><strong>Space</strong> handbrake / drift</li>
+              <li><strong>R</strong> reset position</li>
+              <li><strong>Enter</strong> start race (near a course)</li>
+              <li><strong>F</strong> toggle harbor shop</li>
+              <li><strong>1 / 2</strong> buy upgrades (in harbor)</li>
+            </ul>
+          </div>
+        </div>
+      </main>
+
+      <footer class="footer">
+        <p>Tip: Ease off throttle before sharp turns to keep control on the swell.</p>
+      </footer>
+    </div>
+
+    <script src="script.js"></script>
+  </body>
+</html>
